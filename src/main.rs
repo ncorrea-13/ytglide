@@ -17,7 +17,7 @@ use crossterm::event::{
 };
 use crossterm::{execute, terminal::supports_keyboard_enhancement};
 use ratatui::DefaultTerminal;
-use ratatui_image::picker::Picker;
+use ratatui_image::picker::{Picker, ProtocolType};
 use std::io::stdout;
 use std::time::Duration;
 
@@ -50,7 +50,15 @@ fn main() -> Result<()> {
 
 fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     // Must run after entering the alternate screen and before reading events: it queries the terminal.
-    let picker = Picker::from_query_stdio().unwrap_or_else(|_| Picker::halfblocks());
+    let mut picker = Picker::from_query_stdio().unwrap_or_else(|_| Picker::halfblocks());
+    let requested = std::env::var("YTGLIDE_IMAGE_PROTOCOL").ok();
+    match requested.as_deref().map(str::to_ascii_lowercase).as_deref() {
+        Some("kitty") => picker.set_protocol_type(ProtocolType::Kitty),
+        Some("iterm2") => picker.set_protocol_type(ProtocolType::Iterm2),
+        Some("sixel") => picker.set_protocol_type(ProtocolType::Sixel),
+        Some("halfblocks") => picker.set_protocol_type(ProtocolType::Halfblocks),
+        _ => {}
+    }
     let mut app = App::new(picker);
     app.load_history();
 
