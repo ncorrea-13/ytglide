@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Nicolás Correa
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+pub mod image_cells;
 mod preview;
 mod results;
 

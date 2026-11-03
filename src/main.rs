@@ -61,9 +61,13 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     }
     let mut app = App::new(picker);
     app.load_history();
+    let mut image_cells = ui::image_cells::ImageCells::default();
 
     loop {
-        terminal.draw(|frame| ui::draw(frame, &mut app))?;
+        terminal.draw(|frame| {
+            ui::draw(frame, &mut app);
+            image_cells.release_stale(frame.buffer_mut());
+        })?;
 
         if event::poll(TICK)?
             && let Event::Key(key) = event::read()?
