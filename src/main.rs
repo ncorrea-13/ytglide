@@ -17,6 +17,7 @@ use crossterm::event::{
 };
 use crossterm::{execute, terminal::supports_keyboard_enhancement};
 use ratatui::DefaultTerminal;
+use ratatui_image::FontSize;
 use ratatui_image::picker::{Picker, ProtocolType};
 use std::io::stdout;
 use std::time::Duration;
@@ -48,6 +49,17 @@ fn main() -> Result<()> {
     result
 }
 
+fn terminal_cell_size() -> Option<FontSize> {
+    let size = crossterm::terminal::window_size().ok()?;
+    if size.width == 0 || size.height == 0 || size.columns == 0 || size.rows == 0 {
+        return None;
+    }
+    Some(FontSize::new(
+        size.width / size.columns,
+        size.height / size.rows,
+    ))
+}
+
 fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     // Must run after entering the alternate screen and before reading events: it queries the terminal.
     let mut picker = Picker::from_query_stdio().unwrap_or_else(|_| Picker::halfblocks());
@@ -61,6 +73,9 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
     }
     let mut app = App::new(picker);
     app.load_history();
+    if let Some(cell) = terminal_cell_size() {
+        app.set_cell_size(cell);
+    }
     let mut image_cells = ui::image_cells::ImageCells::default();
 
     loop {
@@ -69,11 +84,16 @@ fn run(terminal: &mut DefaultTerminal) -> Result<()> {
             image_cells.release_stale(frame.buffer_mut());
         })?;
 
-        if event::poll(TICK)?
-            && let Event::Key(key) = event::read()?
-            && key.kind == event::KeyEventKind::Press
-        {
-            app.handle_key(key);
+        if event::poll(TICK)? {
+            match event::read()? {
+                Event::Key(key) if key.kind == event::KeyEventKind::Press => app.handle_key(key),
+                Event::Resize(..) => {
+                    if let Some(cell) = terminal_cell_size() {
+                        app.set_cell_size(cell);
+                    }
+                }
+                _ => {}
+            }
         }
         app.on_tick();
 

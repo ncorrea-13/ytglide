@@ -9,7 +9,7 @@ use crate::history;
 use crate::yt;
 use events::YtEvent;
 use ratatui::widgets::ListState;
-use ratatui_image::{picker::Picker, protocol::StatefulProtocol};
+use ratatui_image::{FontSize, picker::Picker, protocol::StatefulProtocol};
 use std::collections::HashMap;
 use std::process::Child;
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -113,6 +113,19 @@ impl App {
         thread::spawn(move || {
             let _ = tx.send(f());
         });
+    }
+
+    pub fn set_cell_size(&mut self, cell: FontSize) {
+        let current = self.picker.font_size();
+        if (current.width, current.height) == (cell.width, cell.height) {
+            return;
+        }
+        #[allow(deprecated)]
+        let mut picker = Picker::from_fontsize(cell);
+        picker.set_protocol_type(self.picker.protocol_type());
+        self.picker = picker;
+        self.thumbs.clear();
+        self.request_thumbnail();
     }
 
     pub fn spinner(&self) -> &'static str {

@@ -127,6 +127,20 @@ mod tests {
     }
 
     #[test]
+    fn a_new_cell_size_drops_thumbnails_encoded_with_the_old_one() {
+        let mut app = App::new(Picker::halfblocks());
+        let same = app.picker.font_size();
+        app.thumbs.insert("old".into(), Thumb::Failed);
+
+        app.set_cell_size(same);
+        assert!(app.thumbs.contains_key("old"));
+
+        app.set_cell_size(ratatui_image::FontSize::new(7, 14));
+        assert!(app.thumbs.is_empty());
+        assert_eq!(app.picker.font_size().height, 14);
+    }
+
+    #[test]
     fn load_more_appends_new_videos_and_keeps_the_selection() {
         let mut app = App::new(Picker::halfblocks());
         app.results = vec![video("aaaaaaaaaaa"), video("bbbbbbbbbbb")];
