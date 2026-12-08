@@ -6,7 +6,7 @@ license = "GPL-3.0-or-later"
 
 [dependencies]
 ratatui = "0.30"
-ratatui-image = { version = "11.1", default-features = false, features = ["crossterm", "image-defaults"] }
+ratatui-image = { version = "12.0", default-features = false, features = ["crossterm", "image-defaults"] }
 crossterm = "0.29"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 serde = { version = "1", features = ["derive"] }
